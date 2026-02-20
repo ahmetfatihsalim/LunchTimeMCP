@@ -32,6 +32,18 @@ public class RestaurantService
         return await Task.FromResult(restaurants.ToList());
     }
 
+    public async Task<Restaurant?> GetRestaurantByIdAsync(string id)
+    {
+        var restaurant = restaurants.FirstOrDefault(r => r.Id == id);
+        return await Task.FromResult(restaurant);
+    }
+
+    public async Task<Restaurant?> GetRestaurantByNameAsync(string name)
+    {
+        var restaurant = restaurants.FirstOrDefault(r => r.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        return await Task.FromResult(restaurant);
+    }
+
     public async Task<Restaurant> AddRestaurantAsync(string name, string location, string foodType)
     {
         var restaurant = new Restaurant
@@ -47,6 +59,34 @@ public class RestaurantService
         SaveData();
         
         return await Task.FromResult(restaurant);
+    }
+
+    public async Task<Restaurant?> UpdateRestaurantAsync(string id, string name, string location, string foodType)
+    {
+        var restaurant = restaurants.FirstOrDefault(r => r.Id == id);
+        if (restaurant == null)
+            return null;
+
+        restaurant.Name = name;
+        restaurant.Location = location;
+        restaurant.FoodType = foodType;
+        
+        SaveData();
+        
+        return await Task.FromResult(restaurant);
+    }
+
+    public async Task<bool> DeleteRestaurantAsync(string id)
+    {
+        var restaurant = restaurants.FirstOrDefault(r => r.Id == id);
+        if (restaurant == null)
+            return await Task.FromResult(false);
+
+        restaurants.Remove(restaurant);
+        visitCounts.Remove(id);
+        SaveData();
+        
+        return await Task.FromResult(true);
     }
 
     public async Task<Restaurant?> PickRandomRestaurantAsync()

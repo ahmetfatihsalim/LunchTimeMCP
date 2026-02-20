@@ -22,6 +22,38 @@ public sealed class RestaurantTools
         return JsonSerializer.Serialize(restaurants, RestaurantContext.Default.ListRestaurant);
     }
 
+    [McpServerTool, Description("Get a restaurant by its ID.")]
+    public async Task<string> GetRestaurant(
+        [Description("The ID of the restaurant")] string id)
+    {
+        var restaurant = await restaurantService.GetRestaurantByIdAsync(id);
+        
+        if (restaurant == null)
+        {
+            return JsonSerializer.Serialize(new { 
+                message = "Restaurant not found." 
+            });
+        }
+
+        return JsonSerializer.Serialize(restaurant, RestaurantContext.Default.Restaurant);
+    }
+
+    [McpServerTool, Description("Get a restaurant by its name.")]
+    public async Task<string> GetRestaurantByName(
+        [Description("The name of the restaurant")] string name)
+    {
+        var restaurant = await restaurantService.GetRestaurantByNameAsync(name);
+        
+        if (restaurant == null)
+        {
+            return JsonSerializer.Serialize(new { 
+                message = "Restaurant not found." 
+            });
+        }
+
+        return JsonSerializer.Serialize(restaurant, RestaurantContext.Default.Restaurant);
+    }
+
     [McpServerTool, Description("Add a new restaurant to the lunch options.")]
     public async Task<string> AddRestaurant(
         [Description("The name of the restaurant")] string name,
@@ -30,6 +62,43 @@ public sealed class RestaurantTools
     {
         var restaurant = await restaurantService.AddRestaurantAsync(name, location, foodType);
         return JsonSerializer.Serialize(restaurant, RestaurantContext.Default.Restaurant);
+    }
+
+    [McpServerTool, Description("Update an existing restaurant's information.")]
+    public async Task<string> UpdateRestaurant(
+        [Description("The ID of the restaurant to update")] string id,
+        [Description("The new name of the restaurant")] string name,
+        [Description("The new location/address of the restaurant")] string location,
+        [Description("The new type of food served (e.g., Italian, Mexican, Thai, etc.)")] string foodType)
+    {
+        var restaurant = await restaurantService.UpdateRestaurantAsync(id, name, location, foodType);
+        
+        if (restaurant == null)
+        {
+            return JsonSerializer.Serialize(new { 
+                message = "Restaurant not found. Could not update." 
+            });
+        }
+
+        return JsonSerializer.Serialize(restaurant, RestaurantContext.Default.Restaurant);
+    }
+
+    [McpServerTool, Description("Delete a restaurant from the lunch options.")]
+    public async Task<string> DeleteRestaurant(
+        [Description("The ID of the restaurant to delete")] string id)
+    {
+        var deleted = await restaurantService.DeleteRestaurantAsync(id);
+        
+        if (!deleted)
+        {
+            return JsonSerializer.Serialize(new { 
+                message = "Restaurant not found. Could not delete." 
+            });
+        }
+
+        return JsonSerializer.Serialize(new { 
+            message = "Restaurant successfully deleted." 
+        });
     }
 
     [McpServerTool, Description("Pick a random restaurant from the available options for lunch.")]
